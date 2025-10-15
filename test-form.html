@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表单自动化测试页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .verify-code-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .verify-code-input {
+            flex: 1;
+        }
+
+        .verify-code-image {
+            width: 120px;
+            height: 46px;
+            background: linear-gradient(45deg, #f3f3f3, #e0e0e0);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 5px;
+            cursor: pointer;
+            user-select: none;
+            border: 2px solid #e0e0e0;
+        }
+
+        .verify-code-image:hover {
+            background: linear-gradient(45deg, #e0e0e0, #d0d0d0);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>在线验证系统</h1>
+        <p class="subtitle">学习演示 - 表单自动化测试</p>
+
+        <div class="info-box">
+            <strong>提示：</strong>
+            这是一个用于学习浏览器自动化的测试页面。在实际应用中，请确保您有权限对目标网站进行自动化操作。
+        </div>
+
+        <form id="verifyForm">
+            <div class="form-group">
+                <label for="reportNumber">报告编号</label>
+                <input type="text" id="reportNumber" name="reportNumber" placeholder="请输入报告编号">
+            </div>
+
+            <div class="form-group">
+                <label for="verifyCode">在线验证码 *</label>
+                <div class="verify-code-group">
+                    <div class="verify-code-input">
+                        <input type="text" id="verifyCode" name="verifyCode" placeholder="请输入验证码" required>
+                    </div>
+                    <div class="verify-code-image" id="captchaImage" title="点击刷新">
+                        A8X9K
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit">查询</button>
+        </form>
+
+        <div class="result" id="result">
+            <h3>查询结果</h3>
+            <p id="resultText">正在查询，请稍候...</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('verifyForm');
+        const resultDiv = document.getElementById('result');
+        const resultText = document.getElementById('resultText');
+        const captchaImage = document.getElementById('captchaImage');
+
+        // 生成随机验证码
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let captcha = '';
+            for (let i = 0; i < 5; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return captcha;
+        }
+
+        // 刷新验证码
+        captchaImage.addEventListener('click', function() {
+            this.textContent = generateCaptcha();
+        });
+
+        // 表单提交
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const reportNumber = document.getElementById('reportNumber').value;
+            const verifyCode = document.getElementById('verifyCode').value;
+
+            // 显示结果区域
+            resultDiv.classList.add('show');
+            resultText.textContent = '正在查询，请稍候...';
+
+            // 模拟查询过程
+            setTimeout(function() {
+                resultText.innerHTML = `
+                    <strong>报告编号：</strong>${reportNumber || '未填写'}<br>
+                    <strong>验证码：</strong>${verifyCode}<br>
+                    <strong>状态：</strong>验证成功（模拟结果）<br>
+                    <strong>时间：</strong>${new Date().toLocaleString()}<br><br>
+                    <em>这是一个演示页面，显示的是模拟数据。</em>
+                `;
+            }, 1500);
+        });
+
+        // 页面加载时生成验证码
+        window.addEventListener('load', function() {
+            captchaImage.textContent = generateCaptcha();
+        });
+    </script>
+</body>
+</html>
